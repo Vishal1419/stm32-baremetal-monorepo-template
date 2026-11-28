@@ -361,6 +361,8 @@ for app in apps:
             "${workspaceFolder}/src",
             "${workspaceFolder}/submodules/libopencm3/include",
             f"${{workspaceFolder}}/submodules/libopencm3/include/libopencm3/stm32/{family_leaf}",
+            # Workspace root: files that live there (e.g. device_ids.h) are shared by every app.
+            "${workspaceFolder}/..",
         ] + shared_include_paths(root, app["shared_paths"]),
         "defines": [app["mcu_def"]],
         "compilerPath": arm_gcc,
@@ -388,6 +390,8 @@ for app in apps:
             f"${{workspaceFolder}}/{app['name']}/src",
             f"${{workspaceFolder}}/{app['name']}/submodules/libopencm3/include",
             f"${{workspaceFolder}}/{app['name']}/submodules/libopencm3/include/libopencm3/stm32/{family_leaf}",
+            # Workspace root: files that live there (e.g. device_ids.h) are shared by every app.
+            "${workspaceFolder}",
         ] + shared_include_paths(root, app["shared_paths"], prefix="${workspaceFolder}"),
         "defines": [app["mcu_def"]],
         "compilerPath": arm_gcc,
