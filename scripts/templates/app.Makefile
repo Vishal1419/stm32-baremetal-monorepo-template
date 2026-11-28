@@ -134,6 +134,12 @@ ASM_SRCS := $(call rwildcard,$(SRC_DIR),*.S)
 # subdirectories (e.g. motion/uart.h silently shadowing comm/uart.h).
 TGT_CPPFLAGS += -I$(SRC_DIR)
 
+# Workspace root (one level up from the project folder, same as SHARED's ../name).
+# Lets any project include files that live at the workspace root (e.g. device_ids.h),
+# and lets it name a shared library's folder when two libraries have a header with the
+# same name, e.g. #include "shared-comms/inc/commands.h" or "robot-arm-comms/inc/commands.h".
+# Shared libraries get no such path, so they cannot depend on workspace-level files.
+TGT_CPPFLAGS += -I..
 
 # Object files: app sources -> build/app/, shared sources -> build/shared/
 OBJS  = $(patsubst $(SRC_DIR)/%,$(BUILD_DIR)/app/%,\
