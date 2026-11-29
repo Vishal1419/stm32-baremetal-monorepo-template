@@ -525,6 +525,7 @@ if not os.path.exists(settings_path):
         "editor.formatOnSave":           True,
         "files.associations": {
             "*.mk":   "makefile",
+            "*.hkrn": "javascript",
             ".board": "plaintext",
         },
         "markdown.styles": [
@@ -540,6 +541,7 @@ else:
     with open(settings_path, "r") as f:
         existing = json.load(f)
     existing["markdown.styles"] = [os.path.join(root, ".vscode", "markdown.css")]
+    existing.setdefault("files.associations", {})["*.hkrn"] = "javascript"
     with open(settings_path, "w") as f:
         json.dump(existing, f, indent=4)
         f.write("\n")
