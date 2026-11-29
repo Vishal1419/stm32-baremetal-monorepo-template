@@ -104,7 +104,7 @@ LOGGER_CONFIG ?= $(SRC_DIR)/logger/logger_config.h
 ifneq ($(wildcard $(LOGGER_CONFIG)),)
     TGT_CPPFLAGS += -include $(LOGGER_CONFIG)
 else
-		$(info Logger config not found at $(LOGGER_CONFIG) - skipping. Fine if this project does not use the logger.)
+    $(info Logger config not found at $(LOGGER_CONFIG) - skipping. Fine if this project does not use the logger.)
 endif
 
 TGT_CPPFLAGS  += $(foreach _L,$(LIBS),-I$(word 1,$(subst :, ,$(_L)))/include)
@@ -134,12 +134,31 @@ ASM_SRCS := $(call rwildcard,$(SRC_DIR),*.S)
 # subdirectories (e.g. motion/uart.h silently shadowing comm/uart.h).
 TGT_CPPFLAGS += -I$(SRC_DIR)
 
+# -- Local files win -----------------------------------------------------------
+# When a file is included by a plain name, e.g. #include "commands.h",
+# the compiler first looks in the folder the including file's own project owns,
+# and only then in the linked libraries.
+#   - A file of this app:     src/ is searched first.
+#   - A file of a shared lib: that lib's own inc/ and src/ are searched first.
+# To use a file from ANOTHER library that has the same name as a local one,
+# name the library folder in the include, e.g. #include "shared-comms/inc/commands.h"
+# (this works because the workspace root is on the include path, see -I.. below).
+LOCAL_INCLUDES := -I$(SRC_DIR)
+
+# One line per shared lib: its own object files (build/shared/<name>/...) get that lib's
+# own folders in front. The pattern-specific value replaces LOCAL_INCLUDES for them only.
+define LOCAL_FIRST_FOR_SHARED
+$(BUILD_DIR)/shared/$(patsubst ../%,%,$(1))/%.o: LOCAL_INCLUDES := -I$(1)/inc -I$(1)/src
+endef
+$(foreach _S,$(SHARED),$(eval $(call LOCAL_FIRST_FOR_SHARED,$(_S))))
+
 # Workspace root (one level up from the project folder, same as SHARED's ../name).
 # Lets any project include files that live at the workspace root (e.g. device_ids.h),
 # and lets it name a shared library's folder when two libraries have a header with the
 # same name, e.g. #include "shared-comms/inc/commands.h" or "robot-arm-comms/inc/commands.h".
 # Shared libraries get no such path, so they cannot depend on workspace-level files.
 TGT_CPPFLAGS += -I..
+
 
 # Object files: app sources -> build/app/, shared sources -> build/shared/
 OBJS  = $(patsubst $(SRC_DIR)/%,$(BUILD_DIR)/app/%,\
@@ -155,12 +174,12 @@ DEPFLAGS = -MF $(patsubst %.o,%.d,$@)
 
 define COMPILE_C
 	$(Q)mkdir -p $(dir $@)
-	$(Q)$(CC)  $(TGT_CFLAGS)   $(CFLAGS)   $(TGT_CPPFLAGS) $(CPPFLAGS) $(DEPFLAGS) -c $< -o $@
+	$(Q)$(CC)  $(TGT_CFLAGS)   $(CFLAGS)   $(LOCAL_INCLUDES) $(TGT_CPPFLAGS) $(CPPFLAGS) $(DEPFLAGS) -c $< -o $@
 endef
 
 define COMPILE_CXX
 	$(Q)mkdir -p $(dir $@)
-	$(Q)$(CXX) $(TGT_CXXFLAGS) $(CXXFLAGS) $(TGT_CPPFLAGS) $(CPPFLAGS) $(DEPFLAGS) -c $< -o $@
+	$(Q)$(CXX) $(TGT_CXXFLAGS) $(CXXFLAGS) $(LOCAL_INCLUDES) $(TGT_CPPFLAGS) $(CPPFLAGS) $(DEPFLAGS) -c $< -o $@
 endef
 
 # -- Phony targets --
