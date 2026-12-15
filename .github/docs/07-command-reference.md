@@ -15,6 +15,7 @@ make init
 
 After running, every `git commit` will automatically run the full test suite first.
 If any test fails, the commit is aborted. To skip in an emergency:
+
 ```bash
 git commit --no-verify
 ```
@@ -189,11 +190,11 @@ make list-apps
 
 From inside a TypeScript app directory:
 
+Needs Node 22.18 or newer (`nvm use` reads `.nvmrc`).
+
 ```bash
-npm run dev      # run with ts-node (no compile step)
-npm run build    # compile to dist/
-npm start        # run compiled output
-npm run clean    # remove dist/
+npm start        # run src/index.ts (Node runs it as it is, no build)
+npm run check    # check the types with tsc
 ```
 
 ---

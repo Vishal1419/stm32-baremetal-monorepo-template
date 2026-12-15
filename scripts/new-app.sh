@@ -225,51 +225,67 @@ ts)
     echo "==> Creating TypeScript sub-project: $APP"
     mkdir -p "$APP_DIR/src"
 
+    # Node runs the .ts files as they are (no build step, no ts-node).
+    # That needs Node 22.18 or newer. tsc is only used to check the types.
     cat > "$APP_DIR/package.json" << PKGEOF
 {
   "name": "${APP}",
   "version": "1.0.0",
+  "private": true,
+  "type": "module",
   "description": "",
-  "main": "dist/index.js",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "dev":   "ts-node src/index.ts",
-    "clean": "rm -rf dist"
+    "start": "node src/index.ts",
+    "check": "tsc"
   },
   "devDependencies": {
-    "typescript": "^5.0.0",
-    "ts-node":    "^10.0.0",
-    "@types/node": "^20.0.0"
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
   }
 }
 PKGEOF
 
+    # Node only removes the types, it does not check them. These settings make tsc
+    # check the types, and refuse TypeScript that Node cannot run as it is
+    # (enums, parameter properties, ...).
     cat > "$APP_DIR/tsconfig.json" << 'TSCEOF'
 {
   "compilerOptions": {
-    "target":                          "ES2022",
-    "module":                          "commonjs",
-    "lib":                             ["ES2022"],
-    "outDir":                          "./dist",
-    "rootDir":                         "./src",
-    "strict":                          true,
-    "esModuleInterop":                 true,
-    "skipLibCheck":                    true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule":               true
+    "target":                     "es2022",
+    "lib":                        ["es2022"],
+    "module":                     "nodenext",
+    "moduleResolution":           "nodenext",
+    "types":                      ["node"],
+
+    "strict":                     true,
+    "noUncheckedIndexedAccess":   true,
+    "noImplicitReturns":          true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals":             true,
+    "noUnusedParameters":         true,
+
+    "noEmit":                     true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax":       true,
+    "erasableSyntaxOnly":         true,
+    "skipLibCheck":               true
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
 TSCEOF
 
+    # nvm reads this file: "nvm use" in the app folder picks Node 22.
+    echo "22" > "$APP_DIR/.nvmrc"
+
     cat > "$APP_DIR/src/index.ts" << 'TSEOF'
-async function main(): Promise<void> {
+function main(): void {
     console.log("Hello from TypeScript!");
 }
 
-main().catch(console.error);
+main();
 TSEOF
 
     echo "==> Running npm install..."
@@ -280,9 +296,15 @@ TSEOF
 
     echo ""
     echo "v  TypeScript app '$APP' created."
-    echo "   cd $APP && npm run dev    -- run directly with ts-node"
-    echo "   cd $APP && npm run build  -- compile to dist/"
-    echo "   cd $APP && npm start      -- run compiled output"
+    echo "   cd $APP && npm start      -- run src/index.ts (Node runs it as it is, no build)"
+    echo "   cd $APP && npm run check  -- check the types with tsc"
+
+    # Node runs .ts files without a flag from 22.18 on.
+    if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 18) ? 0 : 1)' 2> /dev/null; then
+        echo ""
+        echo "   NOTE: this app needs Node 22.18 or newer, you have $(node --version 2> /dev/null || echo 'no Node')."
+        echo "         With nvm:  cd $APP && nvm install && nvm use"
+    fi
     ;;
 
 *)
