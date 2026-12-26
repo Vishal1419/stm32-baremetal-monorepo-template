@@ -95,6 +95,24 @@ rwildcard = $(wildcard $(1)/$(2)) \
 
 -include libs.mk
 
+# -- Shared libraries: add the ones that the listed ones need --------------------
+# A shared library names its own dependencies in its own libs.mk (SHARED += ../name).
+# So listing a library in this project's libs.mk is enough: the libraries it needs,
+# and the libraries they need, are added here. A library that is listed in libs.mk
+# AND needed by another is added once, and the order of libs.mk is kept first.
+# This only reads lines of the form "SHARED += ../name" (a trailing comment is ignored).
+# $(1) is a library folder, as written in SHARED, e.g. ../core
+shared_needs = $(patsubst %/,%,$(shell sed -n -e 's/[[:space:]]*\#.*$$//' -e 's/^SHARED[[:space:]]*+=[[:space:]]*//p' $(1)/libs.mk 2>/dev/null))
+# $(1) is a list. Returns it without repeats, keeping the first of each.
+shared_unique = $(if $(1),$(firstword $(1)) $(call shared_unique,$(filter-out $(firstword $(1)),$(1))))
+# $(1) is a list of libraries. Returns it plus the libraries they need.
+shared_widen = $(call shared_unique,$(1) $(foreach _S,$(1),$(call shared_needs,$(_S))))
+# Widen again and again until nothing new appears. It ends because the set is finite,
+# also if two libraries needed each other.
+shared_all = $(if $(filter-out $(1),$(call shared_widen,$(1))),$(call shared_all,$(call shared_widen,$(1))),$(1))
+
+SHARED := $(strip $(call shared_all,$(call shared_unique,$(patsubst %/,%,$(SHARED)))))
+
 # -- Logger configuration ----------------------------------------------------
 # Shared code (core's logger) needs LOGGER_MIN_LEVEL and LOGGER_ENV defined
 # before it is read, but it cannot include a project file itself. So if this

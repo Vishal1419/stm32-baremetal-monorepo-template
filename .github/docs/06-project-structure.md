@@ -140,6 +140,9 @@ SHARED += ../<sharedname>
 
 You do not edit `libs.mk` directly — `make add-shared` manages it for you.
 
+A shared library lists its own dependencies in its own `libs.mk`. You only list the libraries your app uses directly.
+The Makefile adds the libraries they need, once each, and keeps the order of your `libs.mk` first.
+
 ---
 
 ## What is and is not committed to git

@@ -500,6 +500,29 @@ LIBOPENCM3_COUNT="$(grep -c 'submodules/libopencm3/include"' test_robot/.vscode/
 [ "$LIBOPENCM3_COUNT" -eq 1 ] && pass "libopencm3 path does not propagate across SHARED deps" \
     || fail "expected exactly 1 libopencm3 include path in test_robot's config, found $LIBOPENCM3_COUNT"
 
+# ── Section 17b: app Makefile -- transitive SHARED resolution ─────────────────
+section "app Makefile transitive SHARED resolution"
+
+# Section 17 left the chain: test_robot -> test_shared_x -> test_shared_y -> test_shared_z.
+# test_robot lists only test_shared_x, yet the build must also see y and z.
+SHARED_SEEN="$(make -s -C test_robot print-SHARED 2>/dev/null || true)"
+for lib in test_shared_x test_shared_y test_shared_z; do
+    echo "$SHARED_SEEN" | grep -q "\.\./$lib" \
+        && pass "Makefile adds $lib to SHARED without it being listed" \
+        || fail "Makefile should add $lib to SHARED (got: $SHARED_SEEN)"
+done
+
+# A library that is listed AND needed by another appears once, and the listed order is kept.
+printf '\nSHARED += ../test_shared_z\nSHARED += ../test_shared_y\n' >> test_robot/libs.mk
+SHARED_SEEN="$(make -s -C test_robot print-SHARED 2>/dev/null || true)"
+COUNT_Z="$(echo "$SHARED_SEEN" | tr ' ' '\n' | grep -c '^\.\./test_shared_z$' || true)"
+[ "$COUNT_Z" = "1" ] \
+    && pass "a library listed and also needed is added once" \
+    || fail "test_shared_z should appear once in SHARED (got $COUNT_Z: $SHARED_SEEN)"
+echo "$SHARED_SEEN" | grep -q "test_shared_x.*test_shared_z.*test_shared_y" \
+    && pass "explicit order of libs.mk is kept" \
+    || fail "explicit order of libs.mk should be kept (got: $SHARED_SEEN)"
+
 # ── Section 18: prompt.sh -- new list helpers ──────────────────────────────────
 section "prompt.sh list helpers"
 

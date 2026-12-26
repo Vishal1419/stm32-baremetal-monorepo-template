@@ -259,6 +259,8 @@ make add-shared APP=<appname> SHARED=<sharedname>
 This adds one line to `<appname>/libs.mk`. The next build automatically picks up the
 shared sources.
 
+The libraries that the shared library itself needs are added automatically, so you do not list them.
+
 ---
 
 ## TypeScript / Node apps
