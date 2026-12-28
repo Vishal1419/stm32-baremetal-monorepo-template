@@ -95,6 +95,22 @@ rwildcard = $(wildcard $(1)/$(2)) \
 
 -include libs.mk
 
+# -- project.mk: this project's own build additions (optional) ---------------------
+# If project.mk exists next to this Makefile it is read here. If it does not exist,
+# nothing happens, so every app can share this one Makefile.
+# Every path is written relative to this project's folder. project.mk can set:
+#   EXTRA_SRC_DIRS    += folder      every .c file under it is compiled (objects: build/extra/)
+#   EXTRA_INC_DIRS    += folder      put on the include path (-Ifolder)
+#   PRE_BUILD_TARGETS += target      must succeed before any file is compiled.
+#                                    Declare it .PHONY so that it runs every time.
+# It can also hold rules of its own. The first rule of project.mk must not become
+# the default goal, so the default goal is fixed here to "all".
+EXTRA_SRC_DIRS    :=
+EXTRA_INC_DIRS    :=
+PRE_BUILD_TARGETS :=
+-include project.mk
+.DEFAULT_GOAL := all
+
 # -- Shared libraries: add the ones that the listed ones need --------------------
 # A shared library names its own dependencies in its own libs.mk (SHARED += ../name).
 # So listing a library in this project's libs.mk is enough: the libraries it needs,
@@ -142,6 +158,7 @@ C_SRCS   := $(call rwildcard,$(SRC_DIR),*.c)
 CPP_SRCS := $(call rwildcard,$(SRC_DIR),*.cpp)
 CXX_SRCS := $(call rwildcard,$(SRC_DIR),*.cxx)
 ASM_SRCS := $(call rwildcard,$(SRC_DIR),*.S)
+EXTRA_SRCS := $(foreach _D,$(EXTRA_SRC_DIRS),$(call rwildcard,$(_D),*.c))
 
 # Include path: src/ root only. Same-directory includes resolve via the
 # compiler's default "search alongside the including file" rule, and
@@ -151,6 +168,7 @@ ASM_SRCS := $(call rwildcard,$(SRC_DIR),*.S)
 # This is intentional: it prevents bare-filename collisions across
 # subdirectories (e.g. motion/uart.h silently shadowing comm/uart.h).
 TGT_CPPFLAGS += -I$(SRC_DIR)
+TGT_CPPFLAGS += $(foreach _D,$(EXTRA_INC_DIRS),-I$(_D))
 
 # -- Local files win -----------------------------------------------------------
 # When a file is included by a plain name, e.g. #include "commands.h",
@@ -183,6 +201,7 @@ OBJS  = $(patsubst $(SRC_DIR)/%,$(BUILD_DIR)/app/%,\
             $(C_SRCS:.c=.o) $(CPP_SRCS:.cpp=.o) \
             $(CXX_SRCS:.cxx=.o) $(ASM_SRCS:.S=.o))
 OBJS += $(patsubst ../%.c,$(BUILD_DIR)/shared/%.o,$(SHARED_SRCS))
+OBJS += $(patsubst %.c,$(BUILD_DIR)/extra/%.o,$(EXTRA_SRCS))
 
 HAS_CXX := $(strip $(CPP_SRCS) $(CXX_SRCS))
 LD      := $(if $(HAS_CXX),$(CXX),$(CC))
@@ -281,6 +300,15 @@ $(BUILD_DIR)/app/%.o: $(SRC_DIR)/%.cxx ; $(COMPILE_CXX)
 
 # Shared sources (one level up from sub-project, under a named shared folder)
 $(BUILD_DIR)/shared/%.o: ../%.c ; $(COMPILE_C)
+
+# Extra sources (EXTRA_SRC_DIRS of project.mk, inside the project folder)
+$(BUILD_DIR)/extra/%.o: %.c ; $(COMPILE_C)
+
+# Nothing is compiled before the targets of PRE_BUILD_TARGETS have succeeded.
+# They are order-only prerequisites, so they never force a rebuild by themselves.
+ifneq ($(strip $(PRE_BUILD_TARGETS)),)
+$(OBJS): | $(PRE_BUILD_TARGETS)
+endif
 
 # -- Flash --
 FLASH_TOOL ?= $(DEFAULT_TOOL)
