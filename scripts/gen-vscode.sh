@@ -331,12 +331,12 @@ workspace = {
 }
 
 # -- Settings of the project ---------------------------------------------------
-# A project can add its own workspace settings in .vscode/project-settings.json.
+# A project can add its own workspace settings in .vscode/project_settings.json.
 # It is optional and committed: a plain JSON object of settings, added after the
 # keys above. A key that is in both takes the value of the project.
 # These settings are window-wide, so VSCode reads them only from the workspace
 # file, not from a folder's settings.json. That is why they are merged in here.
-project_settings_path = os.path.join(vscode, "project-settings.json")
+project_settings_path = os.path.join(vscode, "project_settings.json")
 if os.path.exists(project_settings_path):
     try:
         with open(project_settings_path, "r") as f:
@@ -348,7 +348,7 @@ if os.path.exists(project_settings_path):
         print(f"ERROR: {project_settings_path}: must be a JSON object of settings")
         sys.exit(1)
     workspace["settings"].update(project_settings)
-    print("==> Added settings from .vscode/project-settings.json")
+    print("==> Added settings from .vscode/project_settings.json")
 
 with open(workspace_file, "w") as f:
     json.dump(workspace, f, indent=4)

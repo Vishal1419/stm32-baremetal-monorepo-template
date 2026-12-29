@@ -98,7 +98,7 @@ Both template boards (`nucleo_f767zi` and `nucleo_g474re`) have their SVD files 
 | `.vscode/launch.json`                              | Debug configurations per app                         | No                |
 | `.vscode/settings.json`                            | Machine-specific tool paths                          | No                |
 | `.vscode/extensions.json`                          | Recommended extensions list                          | Yes               |
-| `.vscode/project-settings.json`                    | Your own workspace settings (optional, you write it) | Yes               |
+| `.vscode/project_settings.json`                    | Your own workspace settings (optional, you write it) | Yes               |
 
 The workspace file and extensions list are committed to git. The generated files are
 gitignored because they contain paths specific to your machine.
@@ -113,7 +113,7 @@ upgrade, delete `.vscode/settings.json` and run `make vscode` again.
 
 Some VSCode settings only work from the workspace file (VSCode calls them window-wide),
 so they cannot live in a folder's `settings.json`. To add such settings to the generated
-workspace file, write them in `.vscode/project-settings.json`. It is optional and it is
+workspace file, write them in `.vscode/project_settings.json`. It is optional and it is
 committed to git:
 
 ```json

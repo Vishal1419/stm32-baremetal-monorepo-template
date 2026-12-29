@@ -344,27 +344,27 @@ assert_contains "$WORKSPACE_FILE" "test_robot" "workspace includes C app"
 assert_contains "$WORKSPACE_FILE" "test_shared" "workspace includes shared lib"
 assert_contains "$WORKSPACE_FILE" "board-shared" "workspace includes board-specific shared lib"
 
-# .vscode/project-settings.json is optional: its keys are added to the workspace settings.
+# .vscode/project_settings.json is optional: its keys are added to the workspace settings.
 assert_exits_ok "! grep -q 'test.projectKey' $WORKSPACE_FILE" \
-    "no project-settings.json: workspace has no project keys"
-echo '{"test.projectKey": true, "files.exclude": {"mine/": true}}' > .vscode/project-settings.json
+    "no project_settings.json: workspace has no project keys"
+echo '{"test.projectKey": true, "files.exclude": {"mine/": true}}' > .vscode/project_settings.json
 assert_exits_ok "bash scripts/gen-vscode.sh --workspace-only" \
-    "workspace regenerates with project-settings.json"
+    "workspace regenerates with project_settings.json"
 assert_contains "$WORKSPACE_FILE" "test.projectKey" \
-    "project-settings.json key is in the workspace settings"
+    "project_settings.json key is in the workspace settings"
 assert_contains "$WORKSPACE_FILE" "mine/" \
-    "project-settings.json value wins over the template's own key"
-echo '[1, 2]' > .vscode/project-settings.json
+    "project_settings.json value wins over the template's own key"
+echo '[1, 2]' > .vscode/project_settings.json
 assert_exits_err "bash scripts/gen-vscode.sh --workspace-only" \
-    "project-settings.json that is not an object is refused"
-echo '{ nope' > .vscode/project-settings.json
+    "project_settings.json that is not an object is refused"
+echo '{ nope' > .vscode/project_settings.json
 assert_exits_err "bash scripts/gen-vscode.sh --workspace-only" \
-    "project-settings.json that is not JSON is refused"
-rm .vscode/project-settings.json
+    "project_settings.json that is not JSON is refused"
+rm .vscode/project_settings.json
 assert_exits_ok "bash scripts/gen-vscode.sh --workspace-only" \
-    "workspace regenerates after project-settings.json is removed"
+    "workspace regenerates after project_settings.json is removed"
 assert_exits_ok "! grep -q 'test.projectKey' $WORKSPACE_FILE" \
-    "removing project-settings.json removes its keys"
+    "removing project_settings.json removes its keys"
 
 # ── Section 12: gen-shims.sh ──────────────────────────────────────────────────
 section "gen-shims.sh"

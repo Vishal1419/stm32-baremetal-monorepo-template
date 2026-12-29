@@ -45,7 +45,7 @@ stm32-baremetal-monorepo-template/
 │
 ├── .vscode/
 │   ├── extensions.json             ← committed
-│   ├── project-settings.json       ← committed; optional, your own workspace settings
+│   ├── project_settings.json       ← committed; optional, your own workspace settings
 │   └── ...                         ← the rest is generated and gitignored
 │
 ├── <appname>/                      ← a C firmware app (created by make new-app)
@@ -159,7 +159,7 @@ The Makefile adds the libraries they need, once each, and keeps the order of you
 | `.gitignore`                              | Yes                            |
 | `*.code-workspace`                        | Yes                            |
 | `.vscode/extensions.json`                 | Yes                            |
-| `.vscode/project-settings.json`           | Yes — optional, written by you |
+| `.vscode/project_settings.json`           | Yes — optional, written by you |
 | `.vscode/settings.json`                   | No — machine-specific          |
 | `.vscode/tasks.json`                      | No — generated                 |
 | `.vscode/launch.json`                     | No — generated                 |
