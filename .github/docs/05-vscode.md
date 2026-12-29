@@ -63,6 +63,7 @@ With your board connected via USB:
    the firmware, and stops at `main()`
 
 From there you have the full debugger experience:
+
 - Step through code line by line with `F10` (step over) and `F11` (step into)
 - Set breakpoints by clicking in the gutter
 - Inspect local variables and the call stack in the sidebar
@@ -89,14 +90,15 @@ Both template boards (`nucleo_f767zi` and `nucleo_g474re`) have their SVD files 
 
 ## What `make vscode` generates
 
-| File | Purpose | Committed to git? |
-|------|---------|-----------|
-| `stm32-baremetal-monorepo-template.code-workspace` | Multi-root workspace | Yes |
-| `<appname>/.vscode/c_cpp_properties.json` | IntelliSense for that app | No |
-| `.vscode/tasks.json` | Build and clean tasks per app | No |
-| `.vscode/launch.json` | Debug configurations per app | No |
-| `.vscode/settings.json` | Machine-specific tool paths | No |
-| `.vscode/extensions.json` | Recommended extensions list | Yes |
+| File                                               | Purpose                                              | Committed to git? |
+| -------------------------------------------------- | ---------------------------------------------------- | ----------------- |
+| `stm32-baremetal-monorepo-template.code-workspace` | Multi-root workspace                                 | Yes               |
+| `<appname>/.vscode/c_cpp_properties.json`          | IntelliSense for that app                            | No                |
+| `.vscode/tasks.json`                               | Build and clean tasks per app                        | No                |
+| `.vscode/launch.json`                              | Debug configurations per app                         | No                |
+| `.vscode/settings.json`                            | Machine-specific tool paths                          | No                |
+| `.vscode/extensions.json`                          | Recommended extensions list                          | Yes               |
+| `.vscode/project-settings.json`                    | Your own workspace settings (optional, you write it) | Yes               |
 
 The workspace file and extensions list are committed to git. The generated files are
 gitignored because they contain paths specific to your machine.
@@ -107,20 +109,40 @@ upgrade, delete `.vscode/settings.json` and run `make vscode` again.
 
 ---
 
+## Settings of your project
+
+Some VSCode settings only work from the workspace file (VSCode calls them window-wide),
+so they cannot live in a folder's `settings.json`. To add such settings to the generated
+workspace file, write them in `.vscode/project-settings.json`. It is optional and it is
+committed to git:
+
+```json
+{
+  "files.associations": { "*.myext": "javascript" }
+}
+```
+
+`make vscode` adds every key of this file to the `settings` of the workspace file.
+If a key is also set by `make vscode` itself, your value wins. Without the file nothing
+changes. A file that is not a JSON object stops `make vscode` with an error.
+
+---
+
 ## Adjusting tool paths manually
 
 If `make vscode` detects the wrong paths, open `.vscode/settings.json` and update:
 
 ```json
 {
-    "cortex-debug.openocdPath":      "/path/to/openocd",
-    "cortex-debug.armToolchainPath": "/path/to/arm/bin",
-    "cortex-debug.gdbPath":          "/path/to/arm-none-eabi-gdb",
-    "C_Cpp.default.compilerPath":    "/path/to/arm-none-eabi-gcc"
+  "cortex-debug.openocdPath": "/path/to/openocd",
+  "cortex-debug.armToolchainPath": "/path/to/arm/bin",
+  "cortex-debug.gdbPath": "/path/to/arm-none-eabi-gdb",
+  "C_Cpp.default.compilerPath": "/path/to/arm-none-eabi-gcc"
 }
 ```
 
 Find the correct paths:
+
 ```bash
 which arm-none-eabi-gcc
 which openocd

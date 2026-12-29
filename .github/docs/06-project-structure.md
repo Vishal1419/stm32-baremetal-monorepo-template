@@ -44,7 +44,9 @@ stm32-baremetal-monorepo-template/
 │   └── pre-commit                  ← test suite runs before every git commit
 │
 ├── .vscode/
-│   └── extensions.json             ← committed; the rest is gitignored
+│   ├── extensions.json             ← committed
+│   ├── project-settings.json       ← committed; optional, your own workspace settings
+│   └── ...                         ← the rest is generated and gitignored
 │
 ├── <appname>/                      ← a C firmware app (created by make new-app)
 │   ├── Makefile                    ← generated; never edit
@@ -90,10 +92,10 @@ shared libraries.
 
 The root Makefile uses three simple rules:
 
-| If a folder contains... | It is a... |
-|------------------------|------------|
-| A `.board` file | C firmware app |
-| A `package.json` (and no `.board`) | TypeScript app |
+| If a folder contains...                                 | It is a...       |
+| ------------------------------------------------------- | ---------------- |
+| A `.board` file                                         | C firmware app   |
+| A `package.json` (and no `.board`)                      | TypeScript app   |
 | A `src/` directory (and no `.board`, no `package.json`) | Shared C library |
 
 The `.board` file contains exactly one line — the board name, like `nucleo_f767zi`.
@@ -147,21 +149,22 @@ The Makefile adds the libraries they need, once each, and keeps the order of you
 
 ## What is and is not committed to git
 
-| Path | Committed |
-|------|-----------|
-| `Makefile` | Yes |
-| `.githooks/` | Yes |
-| `boards/` | Yes |
-| `scripts/` | Yes |
-| `README.md`, `docs/` | Yes |
-| `.gitignore` | Yes |
-| `*.code-workspace` | Yes |
-| `.vscode/extensions.json` | Yes |
-| `.vscode/settings.json` | No — machine-specific |
-| `.vscode/tasks.json` | No — generated |
-| `.vscode/launch.json` | No — generated |
-| `<appname>/.vscode/c_cpp_properties.json` | No — generated per app |
-| `*/build/` | No — compiled output |
-| `*/submodules/*/lib/` | No — compiled library output |
-| `*/node_modules/` | No |
-| `*/dist/` | No |
+| Path                                      | Committed                      |
+| ----------------------------------------- | ------------------------------ |
+| `Makefile`                                | Yes                            |
+| `.githooks/`                              | Yes                            |
+| `boards/`                                 | Yes                            |
+| `scripts/`                                | Yes                            |
+| `README.md`, `docs/`                      | Yes                            |
+| `.gitignore`                              | Yes                            |
+| `*.code-workspace`                        | Yes                            |
+| `.vscode/extensions.json`                 | Yes                            |
+| `.vscode/project-settings.json`           | Yes — optional, written by you |
+| `.vscode/settings.json`                   | No — machine-specific          |
+| `.vscode/tasks.json`                      | No — generated                 |
+| `.vscode/launch.json`                     | No — generated                 |
+| `<appname>/.vscode/c_cpp_properties.json` | No — generated per app         |
+| `*/build/`                                | No — compiled output           |
+| `*/submodules/*/lib/`                     | No — compiled library output   |
+| `*/node_modules/`                         | No                             |
+| `*/dist/`                                 | No                             |
